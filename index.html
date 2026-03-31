@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#0f0f0f"/>
+  <meta name="description" content="No-noise daily digest of India & world business news. Defense, Telecom, Energy, Policy — facts only."/>
+  <title>Signal — Daily Business Digest</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --bg2: #1a1a1a;
+      --bg3: #242424;
+      --border: #2e2e2e;
+      --text: #e8e6df;
+      --muted: #888780;
+      --accent: #c8a96e;
+      --sector-bg: #1e1e1e;
+      --radius: 10px;
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f4f0;
+        --bg2: #ffffff;
+        --bg3: #eeece8;
+        --border: #dddbd5;
+        --text: #1a1a1a;
+        --muted: #6b6965;
+        --accent: #8a6a2e;
+        --sector-bg: #f0ede8;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── Layout ── */
+    .app { max-width: 720px; margin: 0 auto; padding: 0 16px 80px; }
+
+    header {
+      padding: 24px 0 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* ── Buttons ── */
+    button {
+      font-family: var(--font);
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    button:hover { opacity: 0.85; }
+    button:active { opacity: 0.7; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 9px 18px;
+    }
+    @media (prefers-color-scheme: light) {
+      .btn-primary { color: #1a1a1a; }
+    }
+
+    .btn-ghost {
+      background: var(--bg3);
+      color: var(--text);
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-icon {
+      background: var(--bg3);
+      color: var(--muted);
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    /* ── Setup screen ── */
+    #setup {
+      padding: 48px 0;
+      max-width: 480px;
+    }
+
+    .setup-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+
+    .setup-sub {
+      color: var(--muted);
+      margin-bottom: 32px;
+      font-size: 15px;
+    }
+
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .field-hint a { color: var(--accent); }
+
+    /* ── Status bar ── */
+    #status-bar {
+      margin: 20px 0;
+      padding: 12px 16px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+      color: var(--muted);
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    #status-bar.visible { display: flex; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Digest ── */
+    #digest { padding-top: 8px; }
+
+    .digest-meta {
+      padding: 16px 0 20px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .digest-date {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .digest-count {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ── Sector group ── */
+    .sector-group { margin-bottom: 32px; }
+
+    .sector-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Story card ── */
+    .story {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .story:last-child { border-bottom: none; }
+
+    .story-headline {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 5px;
+    }
+    .story-headline a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .story-headline a:hover { color: var(--accent); }
+
+    .story-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .story-summary {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── Empty state ── */
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-icon { font-size: 40px; margin-bottom: 16px; }
+    .empty h3 { font-size: 18px; color: var(--text); margin-bottom: 8px; }
+
+    /* ── Settings panel ── */
+    #settings-panel {
+      display: none;
+      padding: 24px 0;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+    #settings-panel.open { display: block; }
+
+    .settings-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .feeds-list { margin-bottom: 16px; }
+
+    .feed-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .feed-item input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+    .feed-name { flex: 1; }
+    .feed-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--bg3);
+      color: var(--muted);
+    }
+
+    .section-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 24px 0;
+    }
+
+    /* ── Cached badge ── */
+    .cached-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 3px 10px;
+    }
+
+    /* ── Install banner ── */
+    #install-banner {
+      display: none;
+      margin: 16px 0;
+      padding: 14px 16px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #install-banner.visible { display: flex; }
+
+    @media (max-width: 480px) {
+      .digest-date { font-size: 18px; }
+      .story-headline { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo">Signal<span>.</span></div>
+    <div class="header-actions">
+      <span id="cached-info"></span>
+      <button class="btn-icon" id="settings-btn" title="Settings">⚙</button>
+      <button class="btn-primary" id="run-btn" style="display:none" onclick="runDigest()">Run digest</button>
+    </div>
+  </header>
+
+  <!-- Install banner -->
+  <div id="install-banner">
+    <span>Install Signal as an app for quick access</span>
+    <button class="btn-ghost" onclick="installApp()">Install</button>
+  </div>
+
+  <!-- Setup -->
+  <div id="setup">
+    <div class="setup-title">Set up Signal</div>
+    <div class="setup-sub">Your no-noise daily digest of India & world business news. Runs entirely in your browser — no server, no subscription.</div>
+
+    <div class="field">
+      <label>Gemini API Key</label>
+      <input type="password" id="api-key-input" placeholder="AIza..."/>
+      <div class="field-hint">
+        Free key from <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>.
+        Stored only in your browser.
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="saveSetup()" style="width:100%;padding:12px">Get started</button>
+  </div>
+
+  <!-- Status -->
+  <div id="status-bar">
+    <div class="spinner"></div>
+    <span id="status-text">Fetching feeds...</span>
+  </div>
+
+  <!-- Digest output -->
+  <div id="digest" style="display:none"></div>
+
+  <!-- Settings panel -->
+  <div id="settings-panel">
+    <div class="settings-title">Settings</div>
+
+    <div class="field">
+      <label>Gemini API Key</label>
+      <input type="password" id="api-key-settings" placeholder="AIza..."/>
+    </div>
+
+    <div class="section-divider"></div>
+
+    <div class="settings-title" style="font-size:14px;margin-bottom:12px">News feeds</div>
+    <div class="feeds-list" id="feeds-list"></div>
+
+    <div style="margin-top:16px;display:flex;gap:8px">
+      <button class="btn-primary" onclick="saveSettings()">Save settings</button>
+      <button class="btn-ghost" onclick="clearAll()" style="color:#e24b4a">Clear all data</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ALL_FEEDS = [
+  { id:'et_markets',  name:'ET Markets',          tag:'India',  url:'https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms' },
+  { id:'et_industry', name:'ET Industry',          tag:'India',  url:'https://economictimes.indiatimes.com/industry/rssfeeds/13352306.cms' },
+  { id:'bl',          name:'Hindu BusinessLine',   tag:'India',  url:'https://www.thehindubusinessline.com/feeder/default.rss' },
+  { id:'mint_eco',    name:'Mint Economy',         tag:'India',  url:'https://www.livemint.com/rss/economy' },
+  { id:'bs',          name:'Business Standard',    tag:'India',  url:'https://www.business-standard.com/rss/home_page_top_stories.rss' },
+  { id:'pib',         name:'PIB India',            tag:'Govt',   url:'https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3' },
+  { id:'reuters_biz', name:'Reuters Business',     tag:'Global', url:'https://feeds.reuters.com/reuters/businessNews' },
+  { id:'reuters_wld', name:'Reuters World',        tag:'Global', url:'https://feeds.reuters.com/Reuters/worldNews' },
+  { id:'bbc_biz',     name:'BBC Business',         tag:'Global', url:'https://feeds.bbci.co.uk/news/business/rss.xml' },
+  { id:'ft',          name:'FT World',             tag:'Global', url:'https://www.ft.com/world?format=rss' },
+];
+
+const SECTOR_ORDER = ['Defense','Telecom','Energy','Infrastructure','Banking','Policy','Geopolitics','Manufacturing','Space & Tech'];
+
+const FILTER_PROMPT = `You are a strict facts-only news filter for a senior business professional in India.
+
+From the articles listed below, keep ONLY items directly relevant to:
+- Defense manufacturing & procurement (India and global)
+- Telecom (spectrum, policy, 5G/6G, operators)
+- Energy (oil, gas, renewables, power infrastructure)
+- Infrastructure (ports, roads, rail, airports, logistics)
+- Banking & financial sector regulation
+- Key government policy, budget, or regulatory decisions with business impact
+- Strategic political developments with direct economic consequence (trade deals, sanctions, treaties)
+- Manufacturing & industrial policy (PLI, Make in India, semiconductors)
+- Space & technology (ISRO, major tech policy)
+
+DROP: opinion, editorials, market tips, lifestyle, crime, sports, entertainment, weather, social media.
+
+Return ONLY valid JSON array (no markdown, no explanation):
+[{"sector":"Defense|Telecom|Energy|Infrastructure|Banking|Policy|Geopolitics|Manufacturing|Space & Tech","headline":"...","source":"...","date":"...","summary":"2 facts-only sentences max","url":"..."}]
+
+If nothing passes, return: []
+
+Articles:
+`;
+
+// ── State ─────────────────────────────────────────────────────────────────────
+
+function getApiKey() { return localStorage.getItem('signal_key') || ''; }
+function getEnabledFeeds() {
+  const saved = localStorage.getItem('signal_feeds');
+  if (saved) return JSON.parse(saved);
+  return ALL_FEEDS.map(f => f.id);
+}
+function getCachedDigest() {
+  try { return JSON.parse(localStorage.getItem('signal_digest') || 'null'); } catch { return null; }
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (getApiKey()) {
+    showMainUI();
+    const cached = getCachedDigest();
+    if (cached) renderDigest(cached, true);
+  }
+  initSettingsPanel();
+  initInstallBanner();
+});
+
+// ── Setup ─────────────────────────────────────────────────────────────────────
+
+function saveSetup() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key) { alert('Please enter your Gemini API key.'); return; }
+  localStorage.setItem('signal_key', key);
+  showMainUI();
+  runDigest();
+}
+
+function showMainUI() {
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('run-btn').style.display = '';
+  document.getElementById('settings-btn').onclick = toggleSettings;
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+
+function initSettingsPanel() {
+  const list = document.getElementById('feeds-list');
+  list.innerHTML = ALL_FEEDS.map(f => {
+    const enabled = getEnabledFeeds().includes(f.id);
+    return `<div class="feed-item">
+      <input type="checkbox" id="feed_${f.id}" ${enabled ? 'checked' : ''}/>
+      <label for="feed_${f.id}" class="feed-name">${f.name}</label>
+      <span class="feed-tag">${f.tag}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('api-key-settings').value = getApiKey();
+}
+
+function toggleSettings() {
+  const p = document.getElementById('settings-panel');
+  p.classList.toggle('open');
+  initSettingsPanel();
+}
+
+function saveSettings() {
+  const key = document.getElementById('api-key-settings').value.trim();
+  if (key) localStorage.setItem('signal_key', key);
+
+  const enabled = ALL_FEEDS.filter(f => document.getElementById('feed_' + f.id)?.checked).map(f => f.id);
+  localStorage.setItem('signal_feeds', JSON.stringify(enabled));
+
+  document.getElementById('settings-panel').classList.remove('open');
+  alert('Settings saved.');
+}
+
+function clearAll() {
+  if (!confirm('Clear all data including API key and cached digest?')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+// ── Fetch RSS via proxy ───────────────────────────────────────────────────────
+
+async function fetchFeed(feedUrl) {
+  const proxy = `https://api.allorigins.win/get?url=${encodeURIComponent(feedUrl)}`;
+  try {
+    const res = await fetch(proxy, { signal: AbortSignal.timeout(12000) });
+    const data = await res.json();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(data.contents, 'text/xml');
+    const items = Array.from(doc.querySelectorAll('item, entry')).slice(0, 12);
+    return items.map(item => ({
+      headline: item.querySelector('title')?.textContent?.trim() || '',
+      url: item.querySelector('link')?.textContent?.trim() || item.querySelector('link')?.getAttribute('href') || '',
+      date: item.querySelector('pubDate, published, updated')?.textContent?.trim() || '',
+    })).filter(i => i.headline && i.url);
+  } catch {
+    return [];
+  }
+}
+
+// ── Dedup using session seen set ──────────────────────────────────────────────
+
+const seenUrls = new Set(JSON.parse(localStorage.getItem('signal_seen') || '[]'));
+
+function markSeen(urls) {
+  urls.forEach(u => seenUrls.add(u));
+  // Keep last 500
+  const arr = Array.from(seenUrls).slice(-500);
+  localStorage.setItem('signal_seen', JSON.stringify(arr));
+}
+
+// ── Gemini filter ─────────────────────────────────────────────────────────────
+
+async function filterWithGemini(articles) {
+  const key = getApiKey();
+  const articleText = articles.map((a, i) =>
+    `${i+1}. [${a.source}] ${a.headline}\n   Date: ${a.date}\n   URL: ${a.url}`
+  ).join('\n\n');
+
+  const body = {
+    contents: [{ parts: [{ text: FILTER_PROMPT + articleText }] }],
+    generationConfig: { temperature: 0.1, maxOutputTokens: 4096 }
+  };
+
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-lite:generateContent?key=${key}`,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  );
+
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error?.message || 'Gemini API error');
+  }
+
+  const data = await res.json();
+  let raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+  raw = raw.replace(/```json|```/g, '').trim();
+  return JSON.parse(raw);
+}
+
+// ── Main run ──────────────────────────────────────────────────────────────────
+
+async function runDigest() {
+  const key = getApiKey();
+  if (!key) { alert('Please add your Gemini API key in settings.'); return; }
+
+  const runBtn = document.getElementById('run-btn');
+  runBtn.disabled = true;
+  runBtn.textContent = 'Running...';
+
+  setStatus('Fetching feeds...', true);
+
+  const enabledIds = getEnabledFeeds();
+  const feeds = ALL_FEEDS.filter(f => enabledIds.includes(f.id));
+
+  // Fetch all feeds in parallel
+  const results = await Promise.allSettled(feeds.map(f => fetchFeed(f.url)));
+
+  let allArticles = [];
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled') {
+      r.value.forEach(a => {
+        if (!seenUrls.has(a.url)) {
+          allArticles.push({ ...a, source: feeds[i].name });
+        }
+      });
+    }
+  });
+
+  if (allArticles.length === 0) {
+    setStatus('No new articles found since last run.', false);
+    runBtn.disabled = false;
+    runBtn.textContent = 'Run digest';
+    return;
+  }
+
+  setStatus(`Filtering ${allArticles.length} articles with Gemini...`, true);
+
+  try {
+    // Send in batches of 60 to stay within token limits
+    const batchSize = 60;
+    let kept = [];
+    for (let i = 0; i < allArticles.length; i += batchSize) {
+      const batch = allArticles.slice(i, i + batchSize);
+      const result = await filterWithGemini(batch);
+      kept = kept.concat(result);
+    }
+
+    markSeen(allArticles.map(a => a.url));
+
+    const digest = { date: new Date().toISOString(), items: kept };
+    localStorage.setItem('signal_digest', JSON.stringify(digest));
+
+    setStatus('', false);
+    renderDigest(digest, false);
+  } catch (err) {
+    setStatus(`Error: ${err.message}`, false);
+    console.error(err);
+  }
+
+  runBtn.disabled = false;
+  runBtn.textContent = 'Run digest';
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+
+function renderDigest(digest, fromCache) {
+  const el = document.getElementById('digest');
+  el.style.display = 'block';
+
+  const date = new Date(digest.date);
+  const dateStr = date.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  const timeStr = date.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+  const items = digest.items || [];
+
+  // Cached badge
+  if (fromCache) {
+    document.getElementById('cached-info').innerHTML =
+      `<span class="cached-badge">Cached · ${timeStr}</span>`;
+  } else {
+    document.getElementById('cached-info').innerHTML = '';
+  }
+
+  if (items.length === 0) {
+    el.innerHTML = `
+      <div class="digest-meta">
+        <div class="digest-date">${dateStr}</div>
+      </div>
+      <div class="empty">
+        <div class="empty-icon">◎</div>
+        <h3>No relevant stories today</h3>
+        <p>No items matched your sectors from today's feeds.</p>
+      </div>`;
+    return;
+  }
+
+  // Group by sector
+  const bySector = {};
+  items.forEach(item => {
+    const s = item.sector || 'Other';
+    if (!bySector[s]) bySector[s] = [];
+    bySector[s].push(item);
+  });
+
+  const orderedSectors = [
+    ...SECTOR_ORDER.filter(s => bySector[s]),
+    ...Object.keys(bySector).filter(s => !SECTOR_ORDER.includes(s))
+  ];
+
+  const sectorsHtml = orderedSectors.map(sector => {
+    const stories = bySector[sector].map(s => `
+      <div class="story">
+        <div class="story-headline">
+          <a href="${s.url}" target="_blank" rel="noopener">${s.headline}</a>
+        </div>
+        <div class="story-meta">${s.source} &nbsp;·&nbsp; ${s.date}</div>
+        <div class="story-summary">${s.summary}</div>
+      </div>`).join('');
+
+    return `<div class="sector-group">
+      <div class="sector-label">${sector}</div>
+      ${stories}
+    </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="digest-meta">
+      <div class="digest-date">${dateStr}</div>
+      <div class="digest-count">${items.length} stories</div>
+    </div>
+    ${sectorsHtml}`;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function setStatus(msg, loading) {
+  const bar = document.getElementById('status-bar');
+  const txt = document.getElementById('status-text');
+  if (!msg) { bar.classList.remove('visible'); return; }
+  bar.classList.add('visible');
+  txt.textContent = msg;
+  bar.querySelector('.spinner').style.display = loading ? '' : 'none';
+}
+
+// ── PWA install ───────────────────────────────────────────────────────────────
+
+let deferredPrompt;
+function initInstallBanner() {
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-banner').classList.add('visible');
+  });
+}
+
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => {
+    deferredPrompt = null;
+    document.getElementById('install-banner').classList.remove('visible');
+  });
+}
+
+// ── Service worker ────────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
